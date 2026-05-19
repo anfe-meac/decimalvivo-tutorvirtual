@@ -420,15 +420,16 @@ function renderBanner(d, v, decimals){
   const b=document.getElementById('explain-banner');
   const t=document.getElementById('explain-text');
   b.className='explain-banner fade-in';
-  if(d.steps===0){
+  if(d.steps===0 && d.d10===0){
     b.classList.add('z');
     t.innerHTML=`El número es <b>cero</b>. No hay décimas ni centésimas todavía.`;
     return;
   }
-  if(d.d100>0){
-    // centesimas
+  const isCentBanner = decimals >= 2;
+  if(isCentBanner){
+    const totalSteps = Math.round(v*100);
     b.classList.add('c');
-    t.innerHTML=`<b>${v.toFixed(2)}</b> tiene <b>${d.tenths} décimas</b> y <b>${d.d100} centésimas</b> → la recta se divide en <b>100</b> partes iguales y el punto cae en el paso <b>${d.steps}</b> de 100.`;
+    t.innerHTML=`<b>${v.toFixed(2)}</b> tiene <b>${d.tenths} décimas</b> y <b>${d.d100} centésimas</b> → la recta se divide en <b>100</b> partes iguales y el punto cae en el paso <b>${totalSteps}</b> de 100.`;
   } else {
     // solo decimas
     b.classList.add('d');
@@ -440,9 +441,11 @@ function renderBanner(d, v, decimals){
 function renderLine(d, v, decimals){
   const wrap = document.getElementById('line-svg-wrap');
   wrap.innerHTML='';
-  const isCent = d.d100 > 0;
+  // isCent = true only when user explicitly typed 2 decimal places (e.g. 0.20, 0.32)
+  const isCent = decimals >= 2;
   const divs = isCent ? 100 : 10;
-  const steps = d.steps; // 0..99 or 0..9
+  // steps must match the denominator: décimas → use d10 (0–9), centésimas → use full 0–99
+  const steps = isCent ? Math.round(v * 100) : d.d10;
 
   // SVG dims
   const W = Math.max(wrap.clientWidth||700, 340);
@@ -601,9 +604,9 @@ function renderFraction(d, v, decimals){
     return;
   }
 
-  const isCent = d.d100 > 0;
+  const isCent = decimals >= 2;
   const denom = isCent ? 100 : 10;
-  const numer = d.steps;
+  const numer = isCent ? Math.round(v * 100) : d.d10;
   const color = isCent ? '#ff9a3c' : '#64dfdf';
 
   // Original fraction
@@ -696,3 +699,4 @@ window.addEventListener('resize',()=>{ clearTimeout(window._rt); window._rt=setT
 </script>
 </body>
 </html>
+
