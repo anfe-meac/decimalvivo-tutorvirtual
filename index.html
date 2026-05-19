@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valor Posicional Decimal</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --card: #131929;
+  --card2: #1c2540;
+  --card3: #222d4e;
+  --t1: #64dfdf;   /* décimas — teal */
+  --t2: #ff9a3c;   /* centésimas — orange */
+  --accent: #c77dff;
+  --yellow: #ffd93d;
+  --green: #6bcb77;
+  --red: #ff6b6b;
+  --text: #eef0ff;
+  --muted: #7b82b4;
+  --radius: 20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(2px 2px at 8% 12%,#fff3 0%,transparent 100%),
+    radial-gradient(1px 1px at 25% 75%,#fff2 0%,transparent 100%),
+    radial-gradient(2px 2px at 50% 20%,#fff2 0%,transparent 100%),
+    radial-gradient(1px 1px at 72% 55%,#fff3 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 8%,#fff2 0%,transparent 100%),
+    radial-gradient(2px 2px at 15% 88%,#fff2 0%,transparent 100%),
+    radial-gradient(1px 1px at 93% 80%,#fff3 0%,transparent 100%);
+  pointer-events:none;z-index:0;
+}
+.container{
+  position:relative;z-index:1;
+  max-width:820px;margin:0 auto;
+  padding:2rem 1.25rem 5rem;
+}
+
+/* ── Header ── */
+header{text-align:center;margin-bottom:2.5rem;}
+.logo{
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(2rem,6vw,3.2rem);
+  line-height:1;
+  background:linear-gradient(135deg,var(--t1) 0%,var(--accent) 50%,var(--t2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 28px #64dfdf44);
+  animation:hglow 4s ease-in-out infinite;
+}
+@keyframes hglow{
+  0%,100%{filter:drop-shadow(0 0 28px #64dfdf44);}
+  50%{filter:drop-shadow(0 0 44px #c77dff55);}
+}
+.subtitle{font-size:.95rem;color:var(--muted);margin-top:.5rem;font-weight:700;letter-spacing:.05em;}
+.emoji-row{font-size:1.5rem;margin-top:.4rem;}
+
+/* ── Input card ── */
+.input-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:1.6rem 1.5rem 1.4rem;
+  border:1.5px solid #ffffff0d;
+  margin-bottom:1.5rem;
+  box-shadow:0 8px 40px #64dfdf0f;
+}
+.input-row{
+  display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;
+}
+.big-input-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+}
+.big-input-wrap label{
+  font-size:.75rem;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);
+}
+#decimal-input{
+  width:160px;height:68px;
+  background:var(--card2);
+  border:2px solid #64dfdf33;
+  border-radius:16px;
+  color:var(--text);
+  font-family:'Fredoka One',cursive;
+  font-size:2.4rem;text-align:center;
+  outline:none;
+  transition:border-color .25s,background .25s,box-shadow .25s;
+}
+#decimal-input:focus{
+  border-color:var(--t1);
+  background:#64dfdf14;
+  box-shadow:0 0 0 4px #64dfdf22;
+}
+.info-chips{
+  display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:.3rem;
+}
+.chip{
+  font-size:.78rem;font-weight:700;padding:4px 12px;
+  border-radius:20px;border:1.5px solid;
+  transition:all .3s;
+  white-space:nowrap;
+}
+.chip.decimas{
+  background:#64dfdf18;border-color:#64dfdf66;color:var(--t1);
+}
+.chip.centesimas{
+  background:#ff9a3c18;border-color:#ff9a3c66;color:var(--t2);
+}
+.chip.entero{
+  background:#c77dff18;border-color:#c77dff66;color:var(--accent);
+}
+.chip.inactive{opacity:.3;}
+
+/* ── Place value display ── */
+.pv-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:1.4rem 1.5rem;
+  margin-bottom:1.5rem;
+  border:1.5px solid #ffffff0d;
+}
+.section-title{
+  font-family:'Fredoka One',cursive;
+  font-size:1.1rem;margin-bottom:1.1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.pv-grid{
+  display:flex;align-items:stretch;justify-content:center;gap:0;
+  border-radius:14px;overflow:hidden;
+  border:1.5px solid #ffffff0e;
+}
+.pv-col{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  border-right:1px solid #ffffff0e;
+  transition:background .4s;
+  min-width:72px;
+}
+.pv-col:last-child{border-right:none;}
+.pv-col.active-d{background:#64dfdf14;}
+.pv-col.active-c{background:#ff9a3c14;}
+.pv-col.active-e{background:#c77dff14;}
+.pv-col-header{
+  font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  padding:6px 8px;width:100%;text-align:center;
+  border-bottom:1px solid #ffffff0e;
+}
+.pv-col.active-d .pv-col-header{color:var(--t1);}
+.pv-col.active-c .pv-col-header{color:var(--t2);}
+.pv-col.active-e .pv-col-header{color:var(--accent);}
+.pv-col-header:not(.active-d .pv-col-header,.active-c .pv-col-header,.active-e .pv-col-header){color:var(--muted);}
+.pv-digit{
+  font-family:'Fredoka One',cursive;
+  font-size:2.2rem;padding:10px 4px 8px;
+  transition:color .3s,transform .3s;
+}
+.pv-col.active-d .pv-digit{color:var(--t1);transform:scale(1.15);}
+.pv-col.active-c .pv-digit{color:var(--t2);transform:scale(1.15);}
+.pv-col.active-e .pv-digit{color:var(--accent);transform:scale(1.15);}
+.pv-col:not(.active-d,.active-c,.active-e) .pv-digit{color:var(--muted);}
+.pv-col-sub{
+  font-size:.68rem;color:var(--muted);padding:0 4px 8px;text-align:center;
+  font-weight:700;
+}
+.dot-col{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 4px;
+}
+.dot-sym{
+  font-family:'Fredoka One',cursive;font-size:2.2rem;
+  color:var(--yellow);line-height:1;
+  filter:drop-shadow(0 0 6px var(--yellow));
+}
+
+/* ── Explanation banner ── */
+.explain-banner{
+  border-radius:14px;padding:.85rem 1.1rem;
+  font-size:.88rem;font-weight:700;line-height:1.5;
+  margin-bottom:1.5rem;
+  border:1.5px solid;
+  transition:all .4s;
+}
+.explain-banner.d{background:#64dfdf12;border-color:#64dfdf44;color:var(--t1);}
+.explain-banner.c{background:#ff9a3c12;border-color:#ff9a3c44;color:var(--t2);}
+.explain-banner.z{background:#c77dff12;border-color:#c77dff44;color:var(--accent);}
+.explain-banner span{color:var(--text);}
+
+/* ── Number line ── */
+.line-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:1.5rem 1.2rem 1.8rem;
+  margin-bottom:1.5rem;
+  border:1.5px solid #ffffff0d;
+  overflow:hidden;
+}
+#line-svg-wrap{width:100%;overflow-x:auto;}
+#line-svg-wrap svg{display:block;}
+
+/* ── Fraction card ── */
+.frac-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:1.4rem 1.5rem;
+  margin-bottom:1.5rem;
+  border:1.5px solid #ffffff0d;
+}
+.frac-result-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:1.2rem;flex-wrap:wrap;margin-top:.8rem;
+}
+.frac-box{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:var(--card2);
+  border-radius:14px;padding:.6rem 1.1rem;
+  border:1.5px solid #ffffff10;
+  transition:border-color .3s,box-shadow .3s;
+}
+.frac-box.final-frac{
+  border-color:var(--green);
+  box-shadow:0 0 18px #6bcb7733;
+}
+.frac-box .fn{font-family:'Fredoka One',cursive;font-size:1.7rem;line-height:1.1;}
+.frac-box .fl{height:3px;border-radius:2px;margin:2px 0;width:48px;}
+.frac-box .fd{font-family:'Fredoka One',cursive;font-size:1.7rem;line-height:1.1;}
+.frac-eq{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--muted);}
+.steps-inline{
+  margin-top:1rem;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+.step-pill{
+  display:flex;align-items:center;gap:6px;
+  animation:popin .3s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popin{from{opacity:0;transform:scale(.5);}to{opacity:1;transform:none;}}
+.div-badge{
+  font-family:'Fredoka One',cursive;
+  font-size:.8rem;padding:3px 9px;border-radius:10px;
+  border:1.5px solid var(--green);color:var(--green);
+  background:#6bcb7714;white-space:nowrap;
+}
+.fc-chip{
+  display:inline-flex;flex-direction:column;align-items:center;
+  background:var(--card2);border-radius:10px;
+  padding:3px 9px;border:1.5px solid #ffffff10;
+}
+.fc-chip.winner{border-color:var(--green);box-shadow:0 0 10px #6bcb7733;}
+.fc-chip .cn{font-family:'Fredoka One',cursive;font-size:1rem;line-height:1.2;}
+.fc-chip .cl{height:2px;border-radius:1px;margin:1px 0;width:26px;}
+.fc-chip .cd{font-family:'Fredoka One',cursive;font-size:1rem;line-height:1.2;}
+.arr{color:var(--muted);font-size:.9rem;}
+.already-ok{
+  font-size:.82rem;font-weight:700;color:var(--green);
+  background:#6bcb7718;border:1.5px solid var(--green);
+  border-radius:10px;padding:4px 12px;
+}
+
+/* ── Animations ── */
+.fade-in{animation:fadein .45s cubic-bezier(.34,1.4,.64,1) both;}
+@keyframes fadein{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+/* ── Confetti ── */
+.conf{position:fixed;pointer-events:none;z-index:999;border-radius:2px;animation:cffall linear forwards;}
+@keyframes cffall{0%{transform:translateY(-10px) rotate(0);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">🔢 DecimalVivo</div>
+  <div class="subtitle">Valor posicional · Recta numérica · Fracción equivalente</div>
+  <div class="emoji-row">✨ 📏 🎯 🔍 ✨</div>
+</header>
+
+<!-- INPUT -->
+<div class="input-card fade-in">
+  <div class="input-row">
+    <div class="big-input-wrap">
+      <label>Escribe un decimal (0 a 0.99)</label>
+      <input type="text" id="decimal-input" value="0.4" inputmode="decimal" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+  <div class="info-chips" id="chips">
+    <span class="chip entero" id="chip-e">Entero: 0</span>
+    <span class="chip decimas" id="chip-d">Décimas: 4</span>
+    <span class="chip centesimas inactive" id="chip-c">Centésimas: —</span>
+  </div>
+</div>
+
+<!-- VALOR POSICIONAL -->
+<div class="pv-card fade-in" style="animation-delay:.07s">
+  <div class="section-title" style="color:var(--accent)">🔬 Valor posicional</div>
+  <div class="pv-grid" id="pv-grid">
+    <div class="pv-col active-e" id="pvc-e">
+      <div class="pv-col-header">Unidades</div>
+      <div class="pv-digit" id="pvd-e">0</div>
+      <div class="pv-col-sub">× 1</div>
+    </div>
+    <div class="dot-col"><div class="dot-sym">,</div></div>
+    <div class="pv-col active-d" id="pvc-d">
+      <div class="pv-col-header">Décimas</div>
+      <div class="pv-digit" id="pvd-d">4</div>
+      <div class="pv-col-sub">× 0.1</div>
+    </div>
+    <div class="pv-col" id="pvc-c">
+      <div class="pv-col-header">Centésimas</div>
+      <div class="pv-digit" id="pvd-c">0</div>
+      <div class="pv-col-sub">× 0.01</div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLAIN BANNER -->
+<div class="explain-banner d fade-in" id="explain-banner" style="animation-delay:.12s">
+  📐 <span id="explain-text">0.4 tiene <b>4 décimas</b> → la recta se divide en <b>10</b> partes iguales y el punto cae en el paso <b>4</b> de 10.</span>
+</div>
+
+<!-- RECTA NUMÉRICA -->
+<div class="line-card fade-in" style="animation-delay:.18s">
+  <div class="section-title" style="color:var(--t1)">📏 Recta numérica</div>
+  <div id="line-svg-wrap"></div>
+</div>
+
+<!-- FRACCIÓN -->
+<div class="frac-card fade-in" style="animation-delay:.24s">
+  <div class="section-title" style="color:var(--t2)">🔀 Fracción equivalente y simplificación</div>
+  <div class="frac-result-row" id="frac-main"></div>
+  <div class="steps-inline" id="frac-steps"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const inp = document.getElementById('decimal-input');
+inp.addEventListener('input', update);
+inp.addEventListener('change', update);
+
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+
+function parse(raw){
+  // allow comma or dot
+  let s = raw.replace(',','.').trim();
+  let v = parseFloat(s);
+  if(isNaN(v)) v=0;
+  v = Math.max(0, Math.min(0.99, v));
+  // detect precision from string
+  let decimals = 0;
+  const dot = s.indexOf('.');
+  if(dot>=0) decimals = s.length - dot - 1;
+  decimals = Math.min(decimals, 2);
+  return {v, decimals, s};
+}
+
+function getDigits(v, decimals){
+  // entero
+  const ent = Math.floor(v);
+  // décimas digit
+  const d10 = Math.floor(v*10) % 10;
+  // centésimas digit
+  const d100 = Math.round(v*100) % 10;
+  // steps: total centesimas steps
+  const steps = Math.round(v*100); // 0..99
+  const tenths = Math.floor(steps/10);
+  const hundredths = steps % 10;
+  return {ent, d10, d100, steps, tenths, hundredths, decimals};
+}
+
+function update(){
+  const {v, decimals} = parse(inp.value);
+  const d = getDigits(v, decimals);
+  renderChips(d, v);
+  renderPV(d, v, decimals);
+  renderBanner(d, v, decimals);
+  renderLine(d, v, decimals);
+  renderFraction(d, v, decimals);
+}
+
+/* ── chips ── */
+function renderChips(d, v){
+  const ce=document.getElementById('chip-e');
+  const cd=document.getElementById('chip-d');
+  const cc=document.getElementById('chip-c');
+  ce.textContent=`Entero: ${d.ent}`;
+  cd.textContent=`Décimas: ${d.d10}`;
+  if(d.d100>0){
+    cc.textContent=`Centésimas: ${d.d100}`;
+    cc.classList.remove('inactive');
+  } else {
+    cc.textContent='Centésimas: —';
+    cc.classList.add('inactive');
+  }
+}
+
+/* ── place value ── */
+function renderPV(d, v, decimals){
+  document.getElementById('pvd-e').textContent = d.ent;
+  document.getElementById('pvd-d').textContent = d.d10;
+  document.getElementById('pvd-c').textContent = d.d100;
+  const pvcE=document.getElementById('pvc-e');
+  const pvcD=document.getElementById('pvc-d');
+  const pvcC=document.getElementById('pvc-c');
+  pvcE.className='pv-col'; pvcD.className='pv-col'; pvcC.className='pv-col';
+  if(d.ent>0) pvcE.classList.add('active-e');
+  if(d.d10>0) pvcD.classList.add('active-d');
+  if(d.d100>0) pvcC.classList.add('active-c');
+}
+
+/* ── banner ── */
+function renderBanner(d, v, decimals){
+  const b=document.getElementById('explain-banner');
+  const t=document.getElementById('explain-text');
+  b.className='explain-banner fade-in';
+  if(d.steps===0){
+    b.classList.add('z');
+    t.innerHTML=`El número es <b>cero</b>. No hay décimas ni centésimas todavía.`;
+    return;
+  }
+  if(d.d100>0){
+    // centesimas
+    b.classList.add('c');
+    t.innerHTML=`<b>${v.toFixed(2)}</b> tiene <b>${d.tenths} décimas</b> y <b>${d.d100} centésimas</b> → la recta se divide en <b>100</b> partes iguales y el punto cae en el paso <b>${d.steps}</b> de 100.`;
+  } else {
+    // solo decimas
+    b.classList.add('d');
+    t.innerHTML=`<b>${v.toFixed(1)}</b> tiene <b>${d.d10} décimas</b> → la recta se divide en <b>10</b> partes iguales y el punto cae en el paso <b>${d.d10}</b> de 10.`;
+  }
+}
+
+/* ── number line ── */
+function renderLine(d, v, decimals){
+  const wrap = document.getElementById('line-svg-wrap');
+  wrap.innerHTML='';
+  const isCent = d.d100 > 0;
+  const divs = isCent ? 100 : 10;
+  const steps = d.steps; // 0..99 or 0..9
+
+  // SVG dims
+  const W = Math.max(wrap.clientWidth||700, 340);
+  const H = isCent ? 130 : 110;
+  const PAD = 28;
+  const lineY = isCent ? 56 : 52;
+  const lineW = W - PAD*2;
+  const tickH_major = 18;
+  const tickH_minor = isCent ? 9 : 14;
+  const accentColor = isCent ? '#ff9a3c' : '#64dfdf';
+  const glowColor   = isCent ? '#ff9a3c55' : '#64dfdf55';
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','100%');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+
+  // shaded fill from 0 to point
+  if(steps>0){
+    const fillW = (steps/divs)*lineW;
+    const fillR = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    fillR.setAttribute('x',PAD); fillR.setAttribute('y',lineY-6);
+    fillR.setAttribute('width',fillW.toFixed(1)); fillR.setAttribute('height','12');
+    fillR.setAttribute('fill',accentColor); fillR.setAttribute('opacity','0.18');
+    fillR.setAttribute('rx','3');
+    svg.appendChild(fillR);
+  }
+
+  // main axis line
+  const axis=document.createElementNS('http://www.w3.org/2000/svg','line');
+  axis.setAttribute('x1',PAD-6); axis.setAttribute('y1',lineY);
+  axis.setAttribute('x2',W-PAD+6); axis.setAttribute('y2',lineY);
+  axis.setAttribute('stroke','#ffffff22'); axis.setAttribute('stroke-width','2');
+  axis.setAttribute('stroke-linecap','round');
+  svg.appendChild(axis);
+
+  // arrowhead right
+  const arr=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  arr.setAttribute('points',`${W-PAD+6},${lineY-5} ${W-PAD+14},${lineY} ${W-PAD+6},${lineY+5}`);
+  arr.setAttribute('fill','#ffffff33');
+  svg.appendChild(arr);
+
+  // ticks
+  for(let i=0;i<=divs;i++){
+    const x = PAD + (i/divs)*lineW;
+    const isMajor = isCent ? (i%10===0) : true;
+    const tH = isMajor ? tickH_major : tickH_minor;
+    const tick=document.createElementNS('http://www.w3.org/2000/svg','line');
+    tick.setAttribute('x1',x.toFixed(1)); tick.setAttribute('y1',(lineY-tH/2).toFixed(1));
+    tick.setAttribute('x2',x.toFixed(1)); tick.setAttribute('y2',(lineY+tH/2).toFixed(1));
+    tick.setAttribute('stroke', i===steps ? accentColor : (isMajor?'#ffffff44':'#ffffff1a'));
+    tick.setAttribute('stroke-width', i===steps ? '2.5' : (isMajor?'1.5':'1'));
+    tick.setAttribute('stroke-linecap','round');
+    svg.appendChild(tick);
+
+    // labels: show 0, major divisions, and the point
+    const showLabel = isCent
+      ? (i%10===0 || i===steps)
+      : true;
+    if(showLabel){
+      const label=document.createElementNS('http://www.w3.org/2000/svg','text');
+      label.setAttribute('x',x.toFixed(1)); label.setAttribute('y',(lineY+tH/2+14).toFixed(1));
+      label.setAttribute('text-anchor','middle');
+      label.setAttribute('font-family','Fredoka One, cursive');
+      label.setAttribute('font-size', i===steps ? '13' : (isMajor?'11':'9'));
+      label.setAttribute('fill', i===steps ? accentColor : (isMajor?'#ffffff66':'#ffffff33'));
+      const labelVal = isCent ? (i/100).toFixed(2) : (i/10).toFixed(1);
+      // for centesimas: only show the centesimas label for non-zero
+      label.textContent = labelVal;
+      if(!(isCent && i===steps && i%10!==0) || true) svg.appendChild(label);
+    }
+  }
+
+  // coloured "steps" path segments
+  for(let i=0;i<steps;i++){
+    const x1 = PAD + (i/divs)*lineW;
+    const x2 = PAD + ((i+1)/divs)*lineW;
+    const seg=document.createElementNS('http://www.w3.org/2000/svg','line');
+    seg.setAttribute('x1',x1.toFixed(1)); seg.setAttribute('y1',lineY);
+    seg.setAttribute('x2',x2.toFixed(1)); seg.setAttribute('y2',lineY);
+    seg.setAttribute('stroke',accentColor); seg.setAttribute('stroke-width','3');
+    seg.setAttribute('stroke-linecap','round');
+    seg.setAttribute('opacity',(0.35 + 0.65*(i+1)/steps).toFixed(2));
+    svg.appendChild(seg);
+  }
+
+  // glow dot at position
+  if(steps>0){
+    const px = PAD + (steps/divs)*lineW;
+    // glow halo
+    const halo=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    halo.setAttribute('cx',px.toFixed(1)); halo.setAttribute('cy',lineY);
+    halo.setAttribute('r','13'); halo.setAttribute('fill',glowColor);
+    svg.appendChild(halo);
+    // dot
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',px.toFixed(1)); dot.setAttribute('cy',lineY);
+    dot.setAttribute('r','7'); dot.setAttribute('fill',accentColor);
+    dot.setAttribute('stroke',accentColor); dot.setAttribute('stroke-width','2');
+    svg.appendChild(dot);
+    // value label above dot
+    const vlabel=document.createElementNS('http://www.w3.org/2000/svg','text');
+    vlabel.setAttribute('x',px.toFixed(1)); vlabel.setAttribute('y',(lineY-22).toFixed(1));
+    vlabel.setAttribute('text-anchor','middle');
+    vlabel.setAttribute('font-family','Fredoka One, cursive');
+    vlabel.setAttribute('font-size','15');
+    vlabel.setAttribute('fill',accentColor);
+    vlabel.textContent = isCent ? v.toFixed(2) : v.toFixed(1);
+    svg.appendChild(vlabel);
+
+    // step counter label
+    const sc=document.createElementNS('http://www.w3.org/2000/svg','text');
+    sc.setAttribute('x',px.toFixed(1));
+    sc.setAttribute('y',(lineY-36).toFixed(1));
+    sc.setAttribute('text-anchor','middle');
+    sc.setAttribute('font-family','Nunito, sans-serif');
+    sc.setAttribute('font-weight','700');
+    sc.setAttribute('font-size','10');
+    sc.setAttribute('fill',accentColor);
+    sc.setAttribute('opacity','.7');
+    sc.textContent=`paso ${steps}/${divs}`;
+    svg.appendChild(sc);
+  }
+
+  // 0 label
+  const z0=document.createElementNS('http://www.w3.org/2000/svg','text');
+  z0.setAttribute('x',PAD); z0.setAttribute('y',lineY-22);
+  z0.setAttribute('text-anchor','middle');
+  z0.setAttribute('font-family','Fredoka One, cursive');
+  z0.setAttribute('font-size','13');
+  z0.setAttribute('fill','#ffffff55');
+  z0.textContent='0';
+  svg.appendChild(z0);
+
+  // 1 label
+  const z1=document.createElementNS('http://www.w3.org/2000/svg','text');
+  z1.setAttribute('x',W-PAD); z1.setAttribute('y',lineY-22);
+  z1.setAttribute('text-anchor','middle');
+  z1.setAttribute('font-family','Fredoka One, cursive');
+  z1.setAttribute('font-size','13');
+  z1.setAttribute('fill','#ffffff55');
+  z1.textContent='1';
+  svg.appendChild(z1);
+
+  wrap.appendChild(svg);
+}
+
+/* ── fraction + simplification ── */
+function renderFraction(d, v, decimals){
+  const mainRow = document.getElementById('frac-main');
+  const stepsRow = document.getElementById('frac-steps');
+  mainRow.innerHTML=''; stepsRow.innerHTML='';
+
+  if(d.steps===0){
+    mainRow.innerHTML=`<span style="color:var(--muted);font-weight:700">El decimal es 0 — sin fracción todavía.</span>`;
+    return;
+  }
+
+  const isCent = d.d100 > 0;
+  const denom = isCent ? 100 : 10;
+  const numer = d.steps;
+  const color = isCent ? '#ff9a3c' : '#64dfdf';
+
+  // Original fraction
+  mainRow.appendChild(makeBox(numer, denom, color, false, 'Original'));
+  mainRow.appendChild(makeEq('='));
+
+  // Decimal value
+  const dec=document.createElement('div');
+  dec.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;';
+  dec.innerHTML=`<span style="font-family:'Fredoka One',cursive;font-size:1.9rem;color:${color}">${v.toFixed(isCent?2:1)}</span><span style="font-size:.7rem;color:var(--muted);font-weight:700">decimal</span>`;
+  mainRow.appendChild(dec);
+
+  // Simplification steps
+  const {steps, sn, sd} = getStepsSimp(numer, denom);
+
+  if(steps.length===0){
+    mainRow.appendChild(makeEq('→'));
+    const ok=document.createElement('span');
+    ok.className='already-ok'; ok.textContent='✅ Ya irreducible';
+    mainRow.appendChild(ok);
+    return;
+  }
+
+  stepsRow.innerHTML=`<span style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;">Simplificando → </span>`;
+
+  // first chip
+  const first=document.createElement('div');
+  first.className='step-pill';
+  first.appendChild(makeChip(numer,denom,color,false));
+  stepsRow.appendChild(first);
+
+  steps.forEach((s,i)=>{
+    const pill=document.createElement('div');
+    pill.className='step-pill';
+    pill.style.animationDelay=`${i*0.08}s`;
+    const arrSpan=document.createElement('span');arrSpan.className='arr';arrSpan.textContent='→';
+    const badge=document.createElement('span');badge.className='div-badge';badge.textContent=`÷${s.div}`;
+    const arrSpan2=document.createElement('span');arrSpan2.className='arr';arrSpan2.textContent='→';
+    pill.appendChild(arrSpan);pill.appendChild(badge);pill.appendChild(arrSpan2);
+    pill.appendChild(makeChip(s.after[0],s.after[1],color,i===steps.length-1));
+    stepsRow.appendChild(pill);
+  });
+
+  const winLabel=document.createElement('span');
+  winLabel.style.cssText=`font-size:.75rem;color:var(--green);font-weight:800;`;
+  winLabel.textContent='✓ mínima';
+  stepsRow.appendChild(winLabel);
+
+  // Show final simplified in main row too
+  mainRow.appendChild(makeEq('='));
+  mainRow.appendChild(makeBox(sn, sd, '#6bcb77', true, 'Mínima'));
+}
+
+function makeBox(n,d,color,isFinal,label){
+  const box=document.createElement('div');
+  box.className='frac-box'+(isFinal?' final-frac':'');
+  box.innerHTML=`<span style="font-size:.65rem;color:var(--muted);font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;">${label}</span>
+    <span class="fn" style="color:${color}">${n}</span>
+    <div class="fl" style="background:${color}"></div>
+    <span class="fd" style="color:${color}">${d}</span>`;
+  return box;
+}
+function makeEq(sym){
+  const e=document.createElement('div');
+  e.className='frac-eq';e.textContent=sym;return e;
+}
+function makeChip(n,d,color,winner){
+  const c=document.createElement('span');
+  c.className='fc-chip'+(winner?' winner':'');
+  c.innerHTML=`<span class="cn" style="color:${color}">${n}</span><div class="cl" style="background:${color}"></div><span class="cd" style="color:${color}">${d}</span>`;
+  return c;
+}
+
+function getStepsSimp(num,den){
+  const primes=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];
+  const steps=[];let n=num,d=den,iter=0;
+  while(iter++<200){
+    let found=false;
+    for(let p of primes){if(n%p===0&&d%p===0){steps.push({div:p,before:[n,d],after:[n/p,d/p]});n/=p;d/=p;found=true;break;}}
+    if(!found){const g=gcd(n,d);if(g>1){steps.push({div:g,before:[n,d],after:[n/g,d/g]});n/=g;d/=g;}else break;}
+  }
+  return {steps,sn:n,sd:d};
+}
+
+// init
+update();
+
+// re-render line on resize
+window.addEventListener('resize',()=>{ clearTimeout(window._rt); window._rt=setTimeout(update,120); });
+</script>
+</body>
+</html>
